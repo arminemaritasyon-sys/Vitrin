@@ -12,13 +12,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Yetkisiz erişim." }, { status: 401 });
   try {
     const body = (await request.json()) as HandleUploadBody;
     const response = await handleUpload({
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
+        if (!(await isAdmin())) throw new Error("Yetkisiz erişim.");
         if (!pathname.startsWith("vitrin/")) throw new Error("Geçersiz dosya yolu.");
         return {
           allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
