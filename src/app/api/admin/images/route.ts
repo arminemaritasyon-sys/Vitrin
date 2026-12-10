@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { del, list } from "@vercel/blob";
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { del, list, put } from "@vercel/blob";
 import { isAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
@@ -12,28 +11,17 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as HandleUploadBody;
-    const response = await handleUpload({
-      body,
-      request,
-      onBeforeGenerateToken: async (pathname) => {
-        if (!(await isAdmin())) throw new Error("Yetkisiz erişim.");
-        if (!pathname.startsWith("vitrin/")) throw new Error("Geçersiz dosya yolu.");
-        return {
-          allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
-          maximumSizeInBytes: 25 * 1024 * 1024,
-          addRandomSuffix: true,
-        };
-      },
-      onUploadCompleted: async ({ blob }) => {
-        console.info("Vitrin image uploaded:", blob.pathname);
-      },
-    });
-    return NextResponse.json(response);
-  } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Yükleme yetkisi oluşturulamadı." }, { status: 400 });
+  if (!(await isAdmin())) return NextResponse.json({ error: "Yetkisiz erişim." }, { status: 401 });
+  const form = await request.formData();
+  const file = form.get("file");
+  if (!(file instanceof File)) return NextResponse.json({ error: "Bir görsel seçin." }, { status: 400 });
+  if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) {
+    return NextResponse.json({ error: "Yalnızca JPG, PNG, WEBP veya AVIF görseller yüklenebilir." }, { status: 400 });
   }
+  if (file.size > 4 * 1024 * 1024) return NextResponse.json({ error: "Görsel 4 MB sınırını aşıyor. Daha küçük bir görsel seçin." }, { status: 400 });
+  const ext = file.type.split("/")[1].replace("jpeg", "jpg");
+  const blob = await put(`vitrin/${Date.now()}-${crypto.randomUUID()}.${ext}`, file, { access: "public", addRandomSuffix: false });
+  return NextResponse.json({ image: { url: blob.url, pathname: blob.pathname } });
 }
 
 export async function DELETE(request: Request) {
