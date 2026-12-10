@@ -1,2 +1,13 @@
 const slots = Array.from({ length: 10 }, (_, i) => i + 1);
-export default function Home() { return <main><header style={{borderBottom:"1px solid #e9eaec"}}><div className="container" style={{height:68,display:"flex",alignItems:"center",justifyContent:"space-between"}}><a href="/" style={{fontSize:26,fontWeight:800,letterSpacing:-1}}>vitrin<span style={{color:"#ef6b35"}}>.</span></a><span style={{fontSize:13,color:"#73777f"}}>İlan ve iletişim platformu</span></div></header><section className="container" style={{paddingTop:30,paddingBottom:20}}><h1 style={{fontSize:"clamp(26px,4vw,38px)",letterSpacing:-1.2,margin:"0 0 8px"}}>Öne çıkan ilanlar</h1><p style={{color:"#73777f",margin:0,fontSize:15}}>İlanları inceleyin, doğrudan iletişime geçin.</p></section><section className="container" aria-label="İlan vitrinleri">{slots.map(n=><article className="listing" key={n}><div className="listing-visual" aria-label="İlan görseli">İlan görseli</div><div className="listing-content"><span style={{fontSize:12,color:"#ef6b35",fontWeight:700}}>VİTRİN {String(n).padStart(2,"0")}</span><h2 style={{fontSize:21,margin:0}}>İlan alanı {n}</h2><p style={{color:"#73777f",margin:0,fontSize:14,lineHeight:1.6}}>Bu alanda ilan başlığı, açıklaması ve görselleri yayınlanacaktır.</p><div className="actions"><span className="action action-primary" aria-disabled="true">WhatsApp</span><span className="action action-secondary" aria-disabled="true">Telefonla ara</span></div></div></article>)}</section><footer className="container" style={{padding:"28px 0",color:"#85888d",fontSize:12}}>© {new Date().getFullYear()} Vitrin</footer></main>; }
+
+export default function Home() {
+  return (
+    <main className="image-feed" aria-label="İlan görselleri">
+      {slots.map((slot) => (
+        <section className="image-slot" key={slot} aria-label={`İlan görseli ${slot}`}>
+          <div className="image-placeholder" />
+        </section>
+      ))}
+    </main>
+  );
+}
