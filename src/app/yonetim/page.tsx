@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { upload } from "@vercel/blob/client";
 
 type ImageItem = { url: string; pathname: string; size: number; uploadedAt: string };
 
@@ -10,6 +11,7 @@ export default function AdminPage() {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [progress, setProgress] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function loadImages() {
@@ -39,14 +41,20 @@ export default function AdminPage() {
     setBusy(true); setMessage("");
     try {
       for (const file of files) {
-        const form = new FormData(); form.append("file", file);
-        const response = await fetch("/api/admin/images", { method: "POST", body: form });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Yükleme başarısız.");
+        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) {
+          throw new Error("Yalnızca JPG, PNG, WEBP veya AVIF görseller yüklenebilir.");
+        }
+        if (file.size > 25 * 1024 * 1024) throw new Error("Her görsel en fazla 25 MB olabilir.");
+        await upload(`vitrin/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`, file, {
+          access: "public",
+          handleUploadUrl: "/api/admin/images",
+          onUploadProgress: (event) => setProgress(Math.round(event.percentage)),
+        });
+        setProgress(0);
       }
       setMessage("Görseller yüklendi."); await loadImages();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Yükleme sırasında hata oluştu."); }
-    finally { setBusy(false); if (fileRef.current) fileRef.current.value = ""; }
+    finally { setBusy(false); setProgress(0); if (fileRef.current) fileRef.current.value = ""; }
   }
 
   async function remove(pathname: string) {
@@ -80,7 +88,7 @@ export default function AdminPage() {
       ) : (
         <section className="admin-content">
           <div className="admin-title-row"><div><h1>Vitrin görselleri</h1><p>Yüklediğiniz görseller ana sayfada tam genişlikte yayınlanır.</p></div><button className="logout-button" onClick={logout}>Çıkış</button></div>
-          <div className="upload-panel"><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={upload} disabled={busy} /><small>JPG, PNG, WEBP veya AVIF · En fazla 10 MB / görsel</small>{busy && <div className="upload-progress"><span /></div>}</div>
+          <div className="upload-panel"><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={upload} disabled={busy} /><small>JPG, PNG, WEBP veya AVIF · En fazla 25 MB / görsel</small>{busy && <div className="upload-progress"><span style={{ width: `${progress}%` }} /></div>}{busy && <small>{progress}%</small>}</div>
           {message && <p className="admin-message">{message}</p>}
           <div className="admin-count">{images.length} GÖRSEL</div>
           <div className="admin-image-list">{images.map((item) => <article className="admin-image" key={item.pathname}><img src={item.url} alt="" /><div><span>{new Date(item.uploadedAt).toLocaleDateString("tr-TR")}</span><button onClick={() => remove(item.pathname)} disabled={busy}>Kaldır</button></div></article>)}</div>
