@@ -1,0 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Anahtar Kelimeler", robots: { index: false, follow: false } };
+export default function KeywordsPage(){ return <main className="container" style={{padding:"48px 0"}}><a href="/" style={{color:"#ef6b35"}}>← Vitrin'e dön</a><h1 style={{fontSize:32,marginTop:24}}>Anahtar kelime yönetimi</h1><p style={{color:"#73777f",lineHeight:1.7}}>Bu sayfa şu anda yönetim arayüzü için başlangıç alanıdır. Anahtar kelimeler eklendiğinde sayfa başlıkları, açıklamalar ve ilgili içeriklerle eşleştirilecek. Güvenli giriş ve veritabanı bağlantısı kurulmadan herkese açık biçimde anahtar kelime kaydetme özelliği etkinleştirilmemiştir.</p></main>; }
