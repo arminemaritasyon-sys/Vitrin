@@ -2,6 +2,68 @@ import { list } from "@vercel/blob";
 
 export const dynamic = "force-dynamic";
 
+function readImageDimensions(bytes: Uint8Array): { width: number; height: number } | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const ascii = (start: number, length: number) =>
+    String.fromCharCode(...bytes.subarray(start, start + length));
+
+  if (bytes.length >= 24 && ascii(1, 3) === "PNG") {
+    return { width: view.getUint32(16), height: view.getUint32(20) };
+  }
+  if (bytes.length >= 10 && ascii(0, 3) === "GIF") {
+    return { width: view.getUint16(6, true), height: view.getUint16(8, true) };
+  }
+  if (bytes.length >= 30 && ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP") {
+    const kind = ascii(12, 4);
+    if (kind === "VP8X") {
+      return {
+        width: 1 + bytes[24] + (bytes[25] << 8) + (bytes[26] << 16),
+        height: 1 + bytes[27] + (bytes[28] << 8) + (bytes[29] << 16),
+      };
+    }
+    if (kind === "VP8 " && bytes.length >= 30) {
+      return {
+        width: view.getUint16(26, true) & 0x3fff,
+        height: view.getUint16(28, true) & 0x3fff,
+      };
+    }
+    if (kind === "VP8L" && bytes.length >= 25) {
+      return {
+        width: 1 + (((bytes[22] & 0x3f) << 8) | bytes[21]),
+        height: 1 + (((bytes[24] & 0x0f) << 10) | (bytes[23] << 2) | ((bytes[22] & 0xc0) >> 6)),
+      };
+    }
+  }
+  if (bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 9 < bytes.length) {
+      if (bytes[offset] !== 0xff) { offset++; continue; }
+      const marker = bytes[offset + 1];
+      const length = (bytes[offset + 2] << 8) | bytes[offset + 3];
+      if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker)) {
+        return {
+          width: (bytes[offset + 7] << 8) | bytes[offset + 8],
+          height: (bytes[offset + 5] << 8) | bytes[offset + 6],
+        };
+      }
+      if (length < 2) break;
+      offset += 2 + length;
+    }
+  }
+  return null;
+}
+
+async function getImageDimensions(url: string) {
+  try {
+    const response = await fetch(url, { headers: { Range: "bytes=0-65535" }, cache: "force-cache" });
+    if (!response.ok && response.status !== 206) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return readImageDimensions(bytes);
+  } catch {
+    return null;
+  }
+}
+
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;",
@@ -13,7 +75,7 @@ function escapeHtml(value: string) {
 }
 
 export async function GET() {
-  let images: { url: string; pathname: string }[] = [];
+  let images: { url: string; pathname: string; width: number; height: number }[] = [];
   try {
     const result = await list({ prefix: "vitrin/" });
     images = result.blobs
@@ -23,14 +85,23 @@ export async function GET() {
     images = [];
   }
 
+  images = await Promise.all(images.map(async (image) => {
+    const dimensions = await getImageDimensions(image.url);
+    return {
+      ...image,
+      width: dimensions?.width || 1000,
+      height: dimensions?.height || 1400,
+    };
+  }));
+
   const feed = images.length
     ? images.map((image, index) => `
       <article class="image-slot">
         <amp-img
           src="${escapeHtml(image.url)}"
           alt="Vitrin ilanı ${index + 1}"
-          width="1000"
-          height="1400"
+          width="${image.width}"
+          height="${image.height}"
           layout="responsive"
         ></amp-img>
       </article>`).join("")
