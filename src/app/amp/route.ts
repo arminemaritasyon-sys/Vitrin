@@ -85,7 +85,7 @@ export async function GET() {
     images = [];
   }
 
-  images = await Promise.all(images.map(async (image) => {
+  const imagesWithDimensions = await Promise.all(images.map(async (image) => {
     const dimensions = await getImageDimensions(image.url);
     return {
       ...image,
@@ -94,8 +94,8 @@ export async function GET() {
     };
   }));
 
-  const feed = images.length
-    ? images.map((image, index) => `
+  const feed = imagesWithDimensions.length
+    ? imagesWithDimensions.map((image, index) => `
       <article class="image-slot">
         <amp-img
           src="${escapeHtml(image.url)}"
