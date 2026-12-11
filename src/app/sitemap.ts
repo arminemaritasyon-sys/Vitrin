@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: base, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
     {
-      url: base + "/antalya-ford-escort",
+      url: base + "/antalya-escort",
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.9,
