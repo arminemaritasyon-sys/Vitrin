@@ -14,18 +14,40 @@ export default async function Home() {
   }
 
   return (
-    <main className="image-feed" aria-label="Vitrin">
-      {images.map((image, index) => (
-        <section className="image-slot" key={image.pathname}>
-          <img
-            className="listing-image"
-            src={image.url}
-            alt=""
-            loading={index === 0 ? "eager" : "lazy"}
-            fetchPriority={index === 0 ? "high" : "auto"}
-          />
+    <main className="public-page">
+      <header className="public-header">
+        <a className="brand-mark" href="/" aria-label="Vitrin ana sayfa">vitrin<span>.</span></a>
+        <a
+          className="post-ad-button"
+          href="https://wa.me/?text=Merhaba%2C%20Vitrin%20sitesinde%20ilan%20vermek%20istiyorum."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          İlan vermek için tıklayın
+          <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      {images.length > 0 ? (
+        <section className="image-feed" aria-label="Vitrin ilanları">
+          {images.map((image, index) => (
+            <article className="image-slot" key={image.pathname}>
+              <img
+                className="listing-image"
+                src={image.url}
+                alt={`Vitrin ilanı ${index + 1}`}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                decoding="async"
+              />
+            </article>
+          ))}
         </section>
-      ))}
+      ) : (
+        <section className="empty-state" aria-label="Vitrin">
+          <span className="empty-mark">v.</span>
+        </section>
+      )}
     </main>
   );
 }
