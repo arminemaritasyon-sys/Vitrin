@@ -75,7 +75,7 @@ function escapeHtml(value: string) {
 }
 
 export async function GET() {
-  let images: { url: string; pathname: string; width: number; height: number }[] = [];
+  let images: { url: string; pathname: string }[] = [];
   try {
     const result = await list({ prefix: "vitrin/" });
     images = result.blobs
