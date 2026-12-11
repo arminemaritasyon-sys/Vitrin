@@ -16,7 +16,9 @@ export default async function Home() {
   return (
     <main className="public-page">
       <header className="public-header">
-        <a className="brand-mark" href="/" aria-label="Vitrin ana sayfa">vitrin<span>.</span></a>
+        <a className="brand-mark" href="/" aria-label="Vitrin ana sayfa">
+          vitrin<span>.</span>
+        </a>
         <a
           className="post-ad-button"
           href="https://wa.me/?text=Merhaba%2C%20Vitrin%20sitesinde%20ilan%20vermek%20istiyorum."
@@ -24,7 +26,7 @@ export default async function Home() {
           rel="noopener noreferrer"
         >
           İlan vermek için tıklayın
-          <span aria-hidden="true">↗</span>
+          <span className="button-arrow" aria-hidden="true" />
         </a>
       </header>
 
