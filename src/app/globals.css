@@ -1,3 +1,123 @@
 @import "tailwindcss";
-:root{color-scheme:light;background:#fff}*{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;max-width:100%;overflow-x:hidden;background:#fff}body{font-family:Arial,Helvetica,sans-serif}.image-feed{display:block;width:100%;max-width:100%;margin:0;padding:8px}.image-slot{display:block;width:100%;max-width:100%;margin:0 0 8px;padding:0;line-height:0}.listing-image{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:auto;object-fit:contain;margin:0 auto;padding:0;border-radius:10px}
-.admin-shell{min-height:100vh;background:#f7f7f6;color:#202124}.admin-header{height:68px;padding:0 5vw;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;justify-content:space-between}.admin-brand{font-size:26px;font-weight:800;letter-spacing:-1px;color:#202124;text-decoration:none}.admin-brand span{color:#ef6b35}.admin-header>span,.admin-count{font-size:11px;letter-spacing:1.5px;color:#858585;font-weight:700}.admin-content{width:min(1080px,90vw);margin:48px auto}.admin-title-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}.admin-title-row h1,.login-panel h1{font-size:30px;letter-spacing:-1px;margin:0 0 8px}.admin-title-row p{color:#777;margin:0;font-size:15px}.logout-button,.admin-image button{border:0;background:#eee;padding:11px 16px;border-radius:8px;font-weight:700;cursor:pointer}.upload-panel{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px}.upload-panel input{font:inherit}.upload-panel small{font-size:12px;color:#888}.upload-progress{height:3px;background:#eee;overflow:hidden}.upload-progress span{display:block;width:45%;height:100%;background:#ef6b35;animation:progress 1s ease-in-out infinite alternate}@keyframes progress{to{transform:translateX(120%)}}.admin-message{font-size:14px;color:#555;margin:16px 0}.admin-count{margin:28px 0 14px}.admin-image-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.admin-image{background:#fff;border:1px solid #e8e8e8;border-radius:10px;overflow:hidden}.admin-image img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.admin-image>div{padding:12px 14px;display:flex;align-items:center;justify-content:space-between}.admin-image span{font-size:12px;color:#888}.admin-image button{color:#a33;background:#fff0f0}.login-panel{width:min(420px,calc(100% - 36px));margin:12vh auto;background:#fff;border:1px solid #e8e8e8;border-radius:14px;padding:30px;display:flex;flex-direction:column;gap:12px}.login-panel label{font-size:13px;color:#666}.login-panel input{height:48px;border:1px solid #ddd;border-radius:8px;padding:0 12px;font:inherit}.login-panel>button{height:48px;border:0;border-radius:8px;background:#202124;color:#fff;font-weight:700;cursor:pointer}.login-panel>button:disabled,.admin-image button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:640px){.admin-content{margin:30px auto}.admin-title-row{align-items:flex-start}.admin-title-row h1,.login-panel h1{font-size:25px}.admin-image-list{grid-template-columns:1fr}.upload-panel{padding:16px}}
+
+:root {
+  color-scheme: light;
+  background: #fff;
+  color: #191919;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background: #fff;
+}
+body { font-family: Arial, Helvetica, sans-serif; }
+a { color: inherit; }
+
+.public-page { min-height: 100svh; background: #fff; }
+.public-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px clamp(14px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid #f0f0f0;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.brand-mark {
+  text-decoration: none;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: -1.8px;
+  font-weight: 800;
+  color: #171717;
+}
+.brand-mark span { color: #ef6b35; }
+.post-ad-button {
+  min-height: 44px;
+  padding: 0 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: #171717;
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.15px;
+  transition: transform .2s ease, background .2s ease;
+}
+.post-ad-button:hover { background: #333; transform: translateY(-1px); }
+.post-ad-button span { font-size: 17px; line-height: 1; }
+.image-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 9px 24px;
+}
+.image-slot {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f5f5f5;
+  line-height: 0;
+}
+.listing-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin: 0;
+  padding: 0;
+}
+.empty-state {
+  min-height: calc(100svh - 68px);
+  display: grid;
+  place-items: center;
+}
+.empty-mark {
+  color: #e9e9e9;
+  font-size: clamp(64px, 12vw, 112px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -8px;
+}
+
+.admin-shell{min-height:100vh;background:#f7f7f6;color:#202124}.admin-header{height:68px;padding:0 5vw;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;justify-content:space-between}.admin-brand{font-size:26px;font-weight:800;letter-spacing:-1px;color:#202124;text-decoration:none}.admin-brand span{color:#ef6b35}.admin-header>span,.admin-count{font-size:11px;letter-spacing:1.5px;color:#858585;font-weight:700}.admin-content{width:min(1080px,90vw);margin:48px auto}.admin-title-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:28px}.admin-title-row h1,.login-panel h1{font-size:30px;letter-spacing:-1px;margin:0 0 8px}.admin-title-row p{color:#777;margin:0;font-size:15px}.logout-button,.admin-image button{border:0;background:#eee;padding:11px 16px;border-radius:8px;font-weight:700;cursor:pointer}.upload-panel{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px}.upload-panel input{font:inherit}.upload-panel small{font-size:12px;color:#888}.upload-progress{height:3px;background:#eee;overflow:hidden}.upload-progress span{display:block;height:100%;background:#ef6b35;transition:width .15s ease}@keyframes progress{to{transform:translateX(120%)}}.admin-message{font-size:14px;color:#555;margin:16px 0}.admin-count{margin:28px 0 14px}.admin-image-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.admin-image{background:#fff;border:1px solid #e8e8e8;border-radius:10px;overflow:hidden}.admin-image img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.admin-image>div{padding:12px 14px;display:flex;align-items:center;justify-content:space-between}.admin-image span{font-size:12px;color:#888}.admin-image button{color:#a33;background:#fff0f0}.login-panel{width:min(420px,calc(100% - 36px));margin:12vh auto;background:#fff;border:1px solid #e8e8e8;border-radius:14px;padding:30px;display:flex;flex-direction:column;gap:12px}.login-panel label{font-size:13px;color:#666}.login-panel input{height:48px;border:1px solid #ddd;border-radius:8px;padding:0 12px;font:inherit}.login-panel>button{height:48px;border:0;border-radius:8px;background:#202124;color:#fff;font-weight:700;cursor:pointer}.login-panel>button:disabled,.admin-image button:disabled{opacity:.5;cursor:not-allowed}
+@media (min-width: 900px) {
+  .image-feed { padding: 14px 14px 30px; gap: 14px; }
+  .image-slot { border-radius: 15px; }
+  .public-header { min-height: 74px; }
+}
+@media (max-width: 480px) {
+  .public-header { min-height: 62px; padding: 9px 13px; }
+  .brand-mark { font-size: 25px; }
+  .post-ad-button { min-height: 42px; padding: 0 14px; gap: 8px; font-size: 13px; }
+  .image-feed { padding: 8px 7px 20px; gap: 8px; }
+  .image-slot { border-radius: 10px; }
+  .admin-content{margin:30px auto}.admin-title-row{align-items:flex-start}.admin-title-row h1,.login-panel h1{font-size:25px}.admin-image-list{grid-template-columns:1fr}.upload-panel{padding:16px}
+}
