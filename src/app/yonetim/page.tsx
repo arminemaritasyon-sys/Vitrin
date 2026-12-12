@@ -1,173 +1,25 @@
 "use client";
-
-import { useEffect, useRef, useState } from "react";
-
-type ImageItem = { url: string; pathname: string; size: number; uploadedAt: string };
-
-async function compressImage(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Görsel optimize edilemedi.");
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Görsel dönüştürülemedi.")), "image/webp", 0.84));
-  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
-}
-
-function sendImage(file: File, onProgress: (value: number) => void): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const form = new FormData();
-    form.append("file", file);
-    xhr.open("POST", "/api/admin/images");
-    xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(Math.round(event.loaded / event.total * 100)); };
-    xhr.onload = () => {
-      let data: { error?: string } = {};
-      try { data = JSON.parse(xhr.responseText || "{}"); } catch {}
-      if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else reject(new Error(data.error || "Yükleme başarısız."));
-    };
-    xhr.onerror = () => reject(new Error("Bağlantı hatası. Tekrar deneyin."));
-    xhr.send(form);
-  });
-}
-
-function formatSize(bytes: number) {
-  if (!bytes) return "—";
-  return bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + " MB" : Math.round(bytes / 1024) + " KB";
-}
-
-export default function AdminPage() {
-  const [authenticated, setAuthenticated] = useState(false);
-  const [password, setPassword] = useState("");
-  const [images, setImages] = useState<ImageItem[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [progress, setProgress] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  async function loadImages() {
-    const response = await fetch("/api/admin/images", { cache: "no-store" });
-    if (response.status === 401) { setAuthenticated(false); return; }
-    const data = await response.json();
-    setImages(data.images || []);
-    setAuthenticated(true);
-  }
-
-  useEffect(() => { void loadImages(); }, []);
-
-  async function login(event: React.FormEvent) {
-    event.preventDefault(); setBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Giriş başarısız.");
-      setPassword(""); await loadImages();
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Bir hata oluştu."); }
-    finally { setBusy(false); }
-  }
-
-  async function uploadFiles(files: FileList | File[]) {
-    if (!files.length || busy) return;
-    setBusy(true); setMessage("");
-    try {
-      for (const file of Array.from(files)) {
-        if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) throw new Error("Yalnızca JPG, PNG, WEBP veya AVIF görseller yüklenebilir.");
-        const uploadFile = file.size > 3.7 * 1024 * 1024 ? await compressImage(file) : file;
-        if (uploadFile.size > 4 * 1024 * 1024) throw new Error("Görsel 4 MB sınırını aşıyor.");
-        await sendImage(uploadFile, setProgress);
-      }
-      setMessage("Görseller başarıyla yüklendi.");
-      await loadImages();
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Yükleme sırasında hata oluştu."); }
-    finally { setBusy(false); setProgress(0); if (fileRef.current) fileRef.current.value = ""; }
-  }
-
-  async function remove(pathname: string) {
-    if (!window.confirm("Bu görseli kaldırmak istiyor musunuz?")) return;
-    setBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/admin/images", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pathname }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Silinemedi.");
-      await loadImages(); setMessage("Görsel kaldırıldı.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Silme sırasında hata oluştu."); }
-    finally { setBusy(false); }
-  }
-
-  async function logout() {
-    await fetch("/api/admin/logout", { method: "POST" });
-    setAuthenticated(false); setImages([]);
-  }
-
-  if (!authenticated) return (
-    <main className="admin-login-screen">
-      <form className="admin-login-card" onSubmit={login}>
-        <a href="/" className="admin-brand">vitrin<span>.</span></a>
-        <div className="admin-login-kicker">YÖNETİM MERKEZİ</div>
-        <h1>Tekrar hoş geldiniz</h1>
-        <p>Devam etmek için yönetici parolanızı girin.</p>
-        <label htmlFor="admin-password">Yönetici parolası</label>
-        <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        <button disabled={busy}>{busy ? "Kontrol ediliyor…" : "Panele giriş yap"}</button>
-        {message && <p className="admin-message">{message}</p>}
-        <a className="admin-login-back" href="/">← Siteye dön</a>
-      </form>
-    </main>
-  );
-
-  return (
-    <main className="dashboard-shell">
-      <aside className="dashboard-sidebar">
-        <a href="/" className="admin-brand">vitrin<span>.</span></a>
-        <div className="sidebar-caption">ÇALIŞMA ALANI</div>
-        <a className="sidebar-link active" href="#overview"><span className="sidebar-symbol">▦</span> Genel bakış</a>
-        <a className="sidebar-link" href="#gallery"><span className="sidebar-symbol">▧</span> İlan görselleri <span className="sidebar-badge">{images.length}</span></a>
-        <div className="sidebar-bottom"><span className="admin-avatar">V</span><span><b>Yönetici</b><small>Vitrin hesabı</small></span><button onClick={logout} aria-label="Çıkış yap" title="Çıkış yap">↗</button></div>
-      </aside>
-
-      <section className="dashboard-main">
-        <header className="dashboard-topbar">
-          <div><span className="topbar-muted">VİTRİN /</span> Yönetim</div>
-          <div className="topbar-actions"><span className="admin-status-dot" /> Sistem aktif <a href="/" target="_blank" rel="noreferrer">Siteyi görüntüle ↗</a></div>
-        </header>
-
-        <div className="dashboard-content" id="overview">
-          <div className="dashboard-heading">
-            <div><div className="dashboard-eyebrow">GENEL BAKIŞ</div><h1>Yönetim paneli</h1><p>Vitrin içeriklerini buradan yönetin.</p></div>
-            <button className="dashboard-primary" onClick={() => fileRef.current?.click()} disabled={busy}>＋ Görsel ekle</button>
-          </div>
-
-          <div className="dashboard-stats">
-            <article className="dashboard-stat"><span>TOPLAM GÖRSEL</span><strong>{images.length}</strong><small>Yayındaki içerikler</small></article>
-            <article className="dashboard-stat"><span>DEPOLAMA</span><strong>{formatSize(images.reduce((sum, item) => sum + (item.size || 0), 0))}</strong><small>Görsellerin toplam boyutu</small></article>
-            <article className="dashboard-stat"><span>SON GÜNCELLEME</span><strong>{images[0]?.uploadedAt ? new Date(images[0].uploadedAt).toLocaleDateString("tr-TR", { day: "2-digit", month: "short" }) : "—"}</strong><small>Son yüklenen görsel</small></article>
-          </div>
-
-          <section className="dashboard-section" aria-labelledby="upload-title">
-            <div className="section-heading"><div><h2 id="upload-title">Yeni görsel yükle</h2><p>Görseller ana sayfada otomatik yayınlanır.</p></div><span className="section-tag">İÇERİK YÖNETİMİ</span></div>
-            <div className={`dashboard-dropzone ${dragging ? "is-dragging" : ""}`} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); void uploadFiles(e.dataTransfer.files); }}>
-              <div className="upload-icon">↑</div><strong>Görselleri buraya bırakın</strong><span>veya bilgisayarınızdan dosya seçin</span>
-              <button type="button" onClick={() => fileRef.current?.click()} disabled={busy}>Dosya seç</button>
-              <small>JPG, PNG, WEBP, AVIF · Otomatik optimizasyon · Maksimum 4 MB</small>
-            </div>
-            <input ref={fileRef} className="admin-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(e) => void uploadFiles(e.target.files || [])} disabled={busy} />
-            {busy && <div className="dashboard-progress-wrap"><div className="dashboard-progress"><span style={{ width: progress + "%" }} /></div><small>Yükleniyor… {progress}%</small></div>}
-            {message && <p className="dashboard-feedback" role="status">{message}</p>}
-          </section>
-
-          <section className="dashboard-section gallery-section" id="gallery">
-            <div className="section-heading"><div><h2>Yayındaki görseller</h2><p>Yayındaki ilan görsellerini görüntüleyin ve yönetin.</p></div><span className="gallery-total">{images.length} kayıt</span></div>
-            {images.length ? <div className="dashboard-gallery">{images.map((item, index) => <article className="dashboard-image-card" key={item.pathname}><div className="dashboard-image-preview"><img src={item.url} alt={`Yayındaki görsel ${index + 1}`} loading="lazy" /></div><div className="dashboard-image-meta"><div><b>Görsel {index + 1}</b><span>{new Date(item.uploadedAt).toLocaleDateString("tr-TR")} · {formatSize(item.size)}</span></div><button onClick={() => void remove(item.pathname)} disabled={busy}>Kaldır</button></div></article>)}</div> : <div className="dashboard-empty"><strong>Henüz görsel yok</strong><span>İlk görselinizi yükleyerek başlayın.</span></div>}
-          </section>
-          <footer className="dashboard-footer">Vitrin Yönetim Merkezi <span>Güvenli yönetim oturumu</span></footer>
-        </div>
-      </section>
-    </main>
-  );
+import { useCallback, useEffect, useState } from "react";
+type ImageItem={url:string;pathname:string;size:number;uploadedAt:string};
+type Check={label:string;detail:string;status:"ok"|"warn"|"error"|"pending"};
+const sizeText=(n:number)=>!n?"—":n>=1048576?(n/1048576).toFixed(1)+" MB":Math.round(n/1024)+" KB";
+export default function AdminPage(){
+ const [authenticated,setAuthenticated]=useState(false),[password,setPassword]=useState(""),[images,setImages]=useState<ImageItem[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[checks,setChecks]=useState<Check[]>([]),[lastChecked,setLastChecked]=useState(""),[active,setActive]=useState<"overview"|"seo"|"health"|"media">("overview");
+ const load=useCallback(async()=>{const r=await fetch("/api/admin/images",{cache:"no-store"});if(r.status===401){setAuthenticated(false);return;}if(!r.ok)throw new Error("Yönetim verileri alınamadı.");const d=await r.json();setImages(d.images||[]);setAuthenticated(true);},[]);
+ const runChecks=useCallback(async()=>{setBusy(true);setChecks(["Ana sayfa","robots.txt","XML site haritası","Canonical adres","Meta açıklaması","Sayfa başlığı ve H1"].map(label=>({label,detail:"Kontrol ediliyor…",status:"pending"})));try{const [home,robots,sitemap]=await Promise.all([fetch("/",{cache:"no-store"}),fetch("/robots.txt",{cache:"no-store"}),fetch("/sitemap.xml",{cache:"no-store"})]);const doc=new DOMParser().parseFromString(await home.text(),"text/html");const canonical=doc.querySelector('link[rel="canonical"]')?.getAttribute("href");const desc=doc.querySelector('meta[name="description"]')?.getAttribute("content");const title=doc.querySelector("title")?.textContent?.trim();const h1=doc.querySelector("h1")?.textContent?.trim();setChecks([{label:"Ana sayfa",detail:home.ok?"Ana sayfa erişilebilir.":"HTTP "+home.status+" yanıtı.",status:home.ok?"ok":"error"},{label:"robots.txt",detail:robots.ok?"Tarama yönergeleri dosyası erişilebilir.":"HTTP "+robots.status+" yanıtı.",status:robots.ok?"ok":"error"},{label:"XML site haritası",detail:sitemap.ok?"Site haritası erişilebilir.":"HTTP "+sitemap.status+" yanıtı.",status:sitemap.ok?"ok":"error"},{label:"Canonical adres",detail:canonical||"Ana sayfada canonical etiketi bulunamadı.",status:canonical?"ok":"warn"},{label:"Meta açıklaması",detail:desc?desc.slice(0,180):"Meta description bulunamadı.",status:desc?"ok":"warn"},{label:"Sayfa başlığı ve H1",detail:title&&h1?"Title ve H1 mevcut.":[!title&&"Title eksik",!h1&&"H1 eksik"].filter(Boolean).join(" · "),status:title&&h1?"ok":"warn"}]);setLastChecked(new Date().toLocaleString("tr-TR"));}catch{setChecks([{label:"Kontrol işlemi",detail:"Kontroller tamamlanamadı. Bağlantıyı kontrol edin.",status:"error"}]);}finally{setBusy(false);}},[]);
+ useEffect(()=>{void load().catch(()=>setMessage("Yönetim verileri yüklenemedi."));},[load]);
+ useEffect(()=>{if(authenticated&&!checks.length)void runChecks();},[authenticated,checks.length,runChecks]);
+ async function login(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Giriş başarısız.");setPassword("");await load();}catch(err){setMessage(err instanceof Error?err.message:"Bir hata oluştu.");}finally{setBusy(false);}}
+ async function logout(){await fetch("/api/admin/logout",{method:"POST"});setAuthenticated(false);setImages([]);setChecks([]);}
+ const issues=checks.filter(x=>x.status==="warn"||x.status==="error").length,total=images.reduce((s,x)=>s+(x.size||0),0);
+ if(!authenticated)return <main className="admin-login-screen"><form className="admin-login-card" onSubmit={login}><a href="/" className="admin-brand">vitrin<span>.</span></a><div className="admin-login-kicker">YÖNETİM MERKEZİ</div><h1>Yönetici girişi</h1><p>Devam etmek için yönetici parolanızı girin.</p><label htmlFor="admin-password">Yönetici parolası</label><input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/><button disabled={busy}>{busy?"Kontrol ediliyor…":"Giriş yap"}</button>{message&&<p className="admin-message">{message}</p>}<a className="admin-login-back" href="/">Siteye dön</a></form></main>;
+ const nav=[{id:"overview" as const,label:"Genel bakış",icon:"◫"},{id:"seo" as const,label:"Teknik SEO",icon:"⌕"},{id:"health" as const,label:"Site sağlığı",icon:"⌁"},{id:"media" as const,label:"Medya arşivi",icon:"▧"}];
+ const rows=(items:Check[])=> <div className="dashboard-check-list">{items.map(x=><div className="dashboard-check-row" key={x.label}><span className={"check-indicator "+x.status}/><div><b>{x.label}</b><small>{x.detail}</small></div><span className="check-state">{x.status==="ok"?"Uygun":x.status==="pending"?"Kontrol":"İncele"}</span></div>)}</div>;
+ return <main className="dashboard-shell"><aside className="dashboard-sidebar"><a href="/" className="admin-brand">vitrin<span>.</span></a><div className="sidebar-caption">YÖNETİM</div><nav className="dashboard-nav" aria-label="Yönetim menüsü">{nav.map(x=><button key={x.id} className={"sidebar-link "+(active===x.id?"active":"")} onClick={()=>setActive(x.id)}><span className="sidebar-symbol">{x.icon}</span>{x.label}{x.id==="seo"&&issues>0&&<span className="sidebar-badge">{issues}</span>}</button>)}</nav><div className="sidebar-bottom"><span className="admin-avatar">V</span><span><b>Yönetici</b><small>Vitrin hesabı</small></span><button onClick={logout} aria-label="Çıkış yap">↗</button></div></aside>
+ <section className="dashboard-main"><header className="dashboard-topbar"><div><span className="topbar-muted">VİTRİN /</span> Yönetim</div><div className="topbar-actions"><span className="admin-status-dot"/> Yönetim oturumu açık <a href="/" target="_blank" rel="noreferrer">Siteyi görüntüle ↗</a></div></header><div className="dashboard-content">
+ {active==="overview"&&<><div className="dashboard-heading"><div><div className="dashboard-eyebrow">GENEL BAKIŞ</div><h1>Yönetim paneli</h1><p>Teknik kontrolleri ve site envanterini takip edin.</p></div><button className="dashboard-primary" onClick={()=>void runChecks()} disabled={busy}>{busy?"Kontrol ediliyor…":"Kontrolleri yenile"}</button></div><div className="dashboard-stats"><article className="dashboard-stat"><span>MEDYA DOSYASI</span><strong>{images.length}</strong><small>Mevcut arşiv kaydı</small></article><article className="dashboard-stat"><span>MEDYA BOYUTU</span><strong>{sizeText(total)}</strong><small>Toplam dosya boyutu</small></article><article className="dashboard-stat"><span>TEKNİK UYARI</span><strong>{issues}</strong><small>Son kontrolde bulunan konu</small></article></div><section className="dashboard-section"><div className="section-heading"><div><h2>Son teknik kontrol</h2><p>{lastChecked||"Henüz kontrol yapılmadı."}</p></div><button className="text-action" onClick={()=>setActive("seo")}>Detayları gör ↗</button></div>{rows(checks.slice(0,4))}</section><div className="dashboard-note"><b>Bilgi</b><span>Panel gerçek site yanıtlarını ve ana sayfa meta verilerini kontrol eder; arama sıralaması veya indekslenme garantisi vermez.</span></div></>}
+ {active==="seo"&&<><div className="dashboard-heading"><div><div className="dashboard-eyebrow">ARAMA MOTORU ALTYAPISI</div><h1>Teknik SEO</h1><p>Tarama ve indeksleme için temel teknik kontroller.</p></div><button className="dashboard-primary" onClick={()=>void runChecks()} disabled={busy}>{busy?"Kontrol ediliyor…":"Yeniden kontrol et"}</button></div><section className="dashboard-section"><div className="section-heading"><div><h2>Kontrol sonuçları</h2><p>{lastChecked||"Kontrol bekleniyor."}</p></div><span className="section-tag">{checks.length} KONTROL</span></div>{rows(checks)}</section><div className="dashboard-note"><b>Kontrol kapsamı</b><span>Bu tarama robots.txt, sitemap.xml, ana sayfa yanıtı ve ana sayfa HTML meta etiketlerini kontrol eder. Search Console verileri ve sıralamalar dahil değildir.</span></div></>}
+ {active==="health"&&<><div className="dashboard-heading"><div><div className="dashboard-eyebrow">SİSTEM DURUMU</div><h1>Site sağlığı</h1><p>Temel sayfa ve altyapı uç noktalarının erişilebilirliği.</p></div><button className="dashboard-primary" onClick={()=>void runChecks()} disabled={busy}>{busy?"Kontrol ediliyor…":"Durumu kontrol et"}</button></div><section className="dashboard-section"><div className="section-heading"><div><h2>Canlı erişim kontrolleri</h2><p>Kontroller bu tarayıcı oturumundan yapılır.</p></div></div>{rows(checks.slice(0,3))}</section><div className="dashboard-note"><b>Bilgi</b><span>Bu tarayıcı kontrolü sunucu kaynaklarını, veritabanını veya gerçek kullanıcı performansını ölçmez.</span></div></>}
+ {active==="media"&&<><div className="dashboard-heading"><div><div className="dashboard-eyebrow">DOSYA ENVANTERİ</div><h1>Medya arşivi</h1><p>Mevcut medya dosyalarının salt okunur görünümü.</p></div><span className="gallery-total">{images.length} dosya</span></div>{images.length?<div className="dashboard-gallery">{images.map((x,i)=><article className="dashboard-image-card" key={x.pathname}><div className="dashboard-image-preview"><img src={x.url} alt={"Arşiv görseli "+(i+1)} loading="lazy"/></div><div className="dashboard-image-meta"><div><b>Dosya {i+1}</b><span>{new Date(x.uploadedAt).toLocaleDateString("tr-TR")} · {sizeText(x.size)}</span></div></div></article>)}</div>:<div className="dashboard-empty"><strong>Arşiv boş</strong><span>Gösterilecek mevcut dosya bulunamadı.</span></div>}</>}
+ <footer className="dashboard-footer">Vitrin Yönetim Merkezi <span>Güvenli yönetim oturumu</span></footer></div></section></main>;
 }
