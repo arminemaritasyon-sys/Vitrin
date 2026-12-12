@@ -6,7 +6,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vitrin-fawn.vercel.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Antalya Escort İlanları | Vitrin",
+    default: "Vitrin | Antalya İlan Görselleri",
     template: "%s | Vitrin",
   },
   description:
@@ -33,14 +33,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "tr_TR",
     siteName: "Vitrin",
-    title: "Antalya Escort İlanları | Vitrin",
+    title: "Vitrin | Antalya İlan Görselleri",
     description:
       "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Antalya Escort İlanları | Vitrin",
+    title: "Vitrin | Antalya İlan Görselleri",
     description:
       "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
   },
