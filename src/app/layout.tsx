@@ -1,11 +1,31 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vitrin-fawn.vercel.app";
+
 export const metadata: Metadata = {
-  title: { default: "Vitrin", template: "%s | Vitrin" },
-  description: "Aradığınız ilanları Vitrin'de keşfedin.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://vitrin.vercel.app"),
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Antalya Escort İlanları | Vitrin",
+    template: "%s | Vitrin",
+  },
+  description:
+    "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin. Yeni ilan başvurusu için Vitrin ile iletişime geçin.",
   applicationName: "Vitrin",
-  robots: { index: true, follow: true },
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   verification: {
     google: "B8atifTgWdXWaajvR-wRWkVZ5L6OpaxGKc77n5KPX5k",
   },
@@ -13,22 +33,46 @@ export const metadata: Metadata = {
     type: "website",
     locale: "tr_TR",
     siteName: "Vitrin",
-    title: "Vitrin",
-    description: "İlanları keşfedin, doğrudan iletişime geçin.",
+    title: "Antalya Escort İlanları | Vitrin",
+    description:
+      "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Antalya Escort İlanları | Vitrin",
+    description:
+      "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
   },
 };
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#ffffff",
 };
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Vitrin",
+    url: siteUrl,
+    inLanguage: "tr-TR",
+  };
+
   return (
     <html lang="tr">
       <head>
-        <link
-          rel="amphtml"
-          href={`${process.env.NEXT_PUBLIC_SITE_URL || "https://vitrin.vercel.app"}/amp`}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c"),
+          }}
         />
       </head>
       <body>{children}</body>
