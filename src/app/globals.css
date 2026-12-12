@@ -180,3 +180,53 @@ a { color: inherit; }
   .admin-image-list { grid-template-columns:1fr; }
   .upload-panel { padding:16px; }
 }
+
+.seo-footer {
+  width: min(860px, calc(100% - 40px));
+  margin: 22px auto 54px;
+  padding: 24px 0 0;
+  border-top: 1px solid #e9e6e1;
+  color: #55514b;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.seo-footer h1 {
+  margin: 0 0 10px;
+  color: #242321;
+  font-size: clamp(20px, 3vw, 26px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.seo-footer p { margin: 0 0 10px; }
+.seo-footer a { color: #8d422f; text-underline-offset: 3px; }
+.seo-landing {
+  width: min(860px, calc(100% - 40px));
+  margin: 42px auto 72px;
+  color: #44413c;
+  font-size: 17px;
+  line-height: 1.8;
+}
+.seo-landing h1 {
+  margin: 10px 0 18px;
+  color: #242321;
+  font-size: clamp(32px, 6vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -1.2px;
+}
+.seo-landing h2 {
+  margin: 34px 0 8px;
+  color: #242321;
+  font-size: 23px;
+  line-height: 1.3;
+}
+.seo-landing p { margin: 0 0 14px; }
+.seo-landing .seo-eyebrow {
+  margin: 0;
+  color: #8d6b5e;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.seo-landing .seo-lead { font-size: 19px; }
+.seo-back-link { margin-top: 28px; }
