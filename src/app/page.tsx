@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { list } from "@vercel/blob";
 
 export const dynamic = "force-dynamic";
@@ -35,17 +34,13 @@ export default async function Home() {
         <section className="image-feed" aria-label="Yayındaki ilan görselleri">
           {images.map((image, index) => (
             <article className="image-slot" key={image.pathname}>
-              <Image
+              <img
                 className="listing-image"
                 src={image.url}
                 alt={`Vitrin ilan görseli ${index + 1}`}
-                width={1200}
-                height={1500}
-                sizes="100vw"
-                quality={80}
-                priority={index === 0}
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : "auto"}
+                decoding="async"
               />
             </article>
           ))}
