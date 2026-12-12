@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { list } from "@vercel/blob";
 
 export const dynamic = "force-dynamic";
@@ -31,16 +32,20 @@ export default async function Home() {
       </header>
 
       {images.length > 0 ? (
-        <section className="image-feed" aria-label="Antalya escort ve eskort ilan görselleri">
+        <section className="image-feed" aria-label="Yayındaki ilan görselleri">
           {images.map((image, index) => (
             <article className="image-slot" key={image.pathname}>
-              <img
+              <Image
                 className="listing-image"
                 src={image.url}
                 alt={`Vitrin ilan görseli ${index + 1}`}
+                width={1200}
+                height={1500}
+                sizes="100vw"
+                quality={80}
+                priority={index === 0}
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : "auto"}
-                decoding="async"
               />
             </article>
           ))}
@@ -52,14 +57,13 @@ export default async function Home() {
       )}
 
       <section className="seo-footer" aria-labelledby="home-seo-title">
-        <h1 id="home-seo-title">Antalya Escort ve Eskort İlanları</h1>
+        <h1 id="home-seo-title">Vitrin ilan galerisi</h1>
         <p>
-          Vitrin, Antalya escort ve Antalya eskort ilan görsellerini tek bir
-          yerde inceleyebilmeniz için hazırlanmış bir ilan vitrinidir. Yayındaki
-          görsellere göz atabilir, ilan yayınlama talebinizi üst bölümdeki
-          bağlantı üzerinden iletebilirsiniz.
+          Vitrin'de yayındaki ilan görsellerini tek bir akışta inceleyebilir,
+          ilan yayınlama talebinizi üst bölümdeki bağlantı üzerinden
+          iletebilirsiniz.
         </p>
-        <a href="/antalya-escort">Antalya escort ve eskort ilanları hakkında</a>
+        <a href="/antalya-escort">Sayfa bilgileri</a>
       </section>
     </main>
   );
