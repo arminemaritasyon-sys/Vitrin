@@ -15,6 +15,7 @@ export default async function Home() {
 
   return (
     <main className="public-page">
+      <h1 className="sr-only">Antalya Escort İlanları</h1>
       <header className="public-header">
         <a className="brand-mark" href="/" aria-label="Vitrin ana sayfa">
           vitrin<span>.</span>
@@ -31,13 +32,13 @@ export default async function Home() {
       </header>
 
       {images.length > 0 ? (
-        <section className="image-feed" aria-label="Vitrin ilanları">
+        <section className="image-feed" aria-label="Antalya escort ilan görselleri">
           {images.map((image, index) => (
             <article className="image-slot" key={image.pathname}>
               <img
                 className="listing-image"
                 src={image.url}
-                alt={`Vitrin ilanı ${index + 1}`}
+                alt={`Antalya escort ilan görseli ${index + 1}`}
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : "auto"}
                 decoding="async"
