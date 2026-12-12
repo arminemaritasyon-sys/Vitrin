@@ -379,3 +379,19 @@ a { color: inherit; }
  .dashboard-topbar{position:sticky;top:0;z-index:20}
  .dashboard-topbar-left{gap:10px}
 }
+
+
+/* Image manager actions */
+.dashboard-upload-button{min-height:46px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:#292824;color:#fff;font-size:12px;font-weight:650;cursor:pointer}
+.dashboard-upload-button:hover{background:#8f4835}
+.dashboard-upload-button .admin-file-input,.image-replace-button .admin-file-input{display:none}
+.dashboard-image-actions{display:flex;gap:8px;padding:0 12px 12px}
+.image-replace-button,.image-delete-button{min-height:34px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e5e2dc;border-radius:5px;background:#fff;color:#4a4842;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.image-replace-button{flex:1}
+.image-delete-button{color:#984b3a;border-color:#eadbd7}
+.image-replace-button:hover{border-color:#a94f36;color:#8f4835}
+.image-delete-button:hover{background:#fbf4f1}
+.image-replace-button:has(input:disabled),.image-delete-button:disabled{opacity:.45;cursor:not-allowed}
+.dashboard-uploading{margin:10px 0 0;color:#89857e;font-size:11px}
+.dashboard-feedback{color:#4d906b;font-size:12px;margin:12px 0 0}
+@media(max-width:700px){.dashboard-image-actions{padding:0 9px 9px}.image-replace-button,.image-delete-button{min-height:37px;font-size:11px}}
