@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 
@@ -6,7 +6,9 @@ const COOKIE = "vitrin_admin";
 const ttl = 60 * 60 * 24 * 7;
 
 function tokenHash(token: string) {
-  return createHash("sha256").update(token).digest("hex");
+  const secret = process.env.VITRIN_ADMIN_PASSWORD;
+  if (!secret || secret.length < 16) throw new Error("Admin session secret is not configured.");
+  return createHmac("sha256", secret).update(token).digest("hex");
 }
 
 export function verifyPassword(input: string) {
