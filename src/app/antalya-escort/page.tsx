@@ -1,43 +1,21 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Antalya Escort İlanları | Antalya Eskort",
+  title: "Antalya Escort İlanları",
   description:
-    "Antalya Escort ve Antalya eskort aramalarında otomobil ilanlarını keşfedin. Antalya'daki Escort model araçların fotoğraflarını inceleyin ve ilan sahipleriyle iletişime geçin.",
-  alternates: { canonical: "/antalya-escort" },
-  keywords: ["Antalya escort", "Antalya eskort", "Antalya Escort ilanları"],
+    "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin. İlan başvurusu için Vitrin ile iletişime geçin.",
+  alternates: {
+    canonical: "/antalya-escort",
+  },
   openGraph: {
     type: "website",
     locale: "tr_TR",
-    title: "Antalya Escort İlanları",
+    title: "Antalya Escort İlanları | Vitrin",
     description:
-      "Antalya'daki Escort model otomobil ilanlarını Vitrin'de keşfedin.",
+      "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
     url: "/antalya-escort",
     siteName: "Vitrin",
   },
-};
-
-const faq = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Antalya Escort ilanları hangi kategoridedir?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Bu sayfada Escort model otomobillere ait ilanlar yer alır.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Antalya eskort aramasında araç ilanlarını nasıl bulabilirim?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Vitrin'de Antalya'daki Escort model otomobil ilanlarının fotoğraflarını inceleyebilir ve ilan sahipleriyle doğrudan iletişime geçebilirsiniz.",
-      },
-    },
-  ],
 };
 
 export default function AntalyaEscortPage() {
@@ -52,37 +30,30 @@ export default function AntalyaEscortPage() {
           <span className="button-arrow" aria-hidden="true" />
         </a>
       </header>
+
       <section style={{ maxWidth: 860, margin: "42px auto", padding: "0 20px" }}>
         <p style={{ fontSize: 13, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-          Vitrin · Otomobil ilanları
+          Vitrin · Antalya
         </p>
         <h1 style={{ fontSize: "clamp(32px, 6vw, 54px)", lineHeight: 1.08, margin: "16px 0" }}>
           Antalya Escort İlanları
         </h1>
         <p style={{ fontSize: 18, lineHeight: 1.7 }}>
-          Antalya escort aramasıyla Escort model otomobil ilanlarını mı arıyorsunuz?
-          Vitrin'de Antalya ve çevresindeki ilan fotoğraflarını inceleyebilir,
-          araç bilgilerini görebilir ve ilan sahibiyle doğrudan iletişime geçebilirsiniz.
+          Vitrin'de Antalya'daki escort ve eskort ilan görsellerini tek bir akışta
+          inceleyebilirsiniz. Yayındaki ilan görsellerini görüntülemek için ana
+          sayfayı ziyaret edin.
         </p>
+        <h2 style={{ fontSize: 24, marginTop: 34 }}>Vitrin ilanları</h2>
         <p style={{ fontSize: 16, lineHeight: 1.7 }}>
-          Aynı aramayı “Antalya eskort” şeklinde yazan kullanıcılar da bu sayfada
-          otomobil ilanlarına ulaşabilir. Sayfa, aranan kelimeleri araç ilanları
-          bağlamında açıkça tanımlar.
-        </p>
-        <h2 style={{ fontSize: 24, marginTop: 34 }}>Antalya'daki Escort otomobilleri</h2>
-        <p style={{ fontSize: 16, lineHeight: 1.7 }}>
-          İlanları değerlendirirken model yılı, kilometre, motor ve donanım bilgilerini
-          ilan sahibiyle teyit edin. Aracı yerinde görmeden kapora veya ödeme göndermeyin.
+          İlan içeriklerini ve görsellerde paylaşılan bilgileri dikkatlice
+          değerlendirin. Yeni ilan başvurusu için Vitrin ana sayfasındaki iletişim
+          bağlantısını kullanabilirsiniz.
         </p>
         <a className="post-ad-button" href="/" style={{ display: "inline-flex", marginTop: 18 }}>
-          Antalya ilanlarını incele
+          Antalya ilanlarını görüntüle
           <span className="button-arrow" aria-hidden="true" />
         </a>
       </section>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }}
-      />
     </main>
   );
 }
