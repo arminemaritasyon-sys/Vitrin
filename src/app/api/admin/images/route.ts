@@ -20,7 +20,17 @@ export async function POST(request: Request) {
   }
   if (file.size > 4 * 1024 * 1024) return NextResponse.json({ error: "Görsel 4 MB sınırını aşıyor. Daha küçük bir görsel seçin." }, { status: 400 });
   const ext = file.type.split("/")[1].replace("jpeg", "jpg");
+  const replacePath = form.get("pathname");
+  let oldUrl: string | undefined;
+  if (replacePath !== null) {
+    if (typeof replacePath !== "string" || !replacePath.startsWith("vitrin/")) return NextResponse.json({ error: "Geçersiz görsel." }, { status: 400 });
+    const existing = await list({ prefix: replacePath, limit: 1 });
+    const match = existing.blobs.find((blob) => blob.pathname === replacePath);
+    if (!match) return NextResponse.json({ error: "Değiştirilecek görsel bulunamadı." }, { status: 404 });
+    oldUrl = match.url;
+  }
   const blob = await put(`vitrin/${Date.now()}-${crypto.randomUUID()}.${ext}`, file, { access: "public", addRandomSuffix: false });
+  if (oldUrl) await del(oldUrl);
   return NextResponse.json({ image: { url: blob.url, pathname: blob.pathname } });
 }
 
