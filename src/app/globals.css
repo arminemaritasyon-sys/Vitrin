@@ -533,3 +533,111 @@ a { color: inherit; }
  .v-footer{margin-top:48px;font-size:8px}
 }
 @media(max-width:370px){.v-media-grid{grid-template-columns:1fr}.v-media-image{height:230px}.v-metrics strong{font-size:20px}}
+
+
+/* Vitrin admin — mobile-first app dashboard inspired by the supplied reference */
+.v-admin{--paper:#f3f5f9;--ink:#20242c;--muted:#7d8491;--line:#e8ebf1;--accent:#4265e8;background:var(--paper);color:var(--ink)}
+.v-workspace{background:var(--paper)}
+.v-rail{background:#fff;color:#252a34;border-right:1px solid #e8ebf1}
+.v-rail-caption,.v-overline{color:#8b93a1}
+.v-wordmark span{color:#4265e8}
+.v-rail nav button{color:#727b8b;border-radius:10px}
+.v-rail nav button>span{color:#7c8799}
+.v-rail nav button.selected{background:#edf1ff;color:#4265e8}
+.v-rail nav button.selected:before{background:#4265e8;border-radius:2px}
+.v-rail-bottom{border-color:#edf0f5}
+.v-user-mark{background:#eaf0ff;color:#4265e8;border-radius:50%}
+.v-bar{background:rgba(255,255,255,.92);border-color:#e8ebf1;color:#747d8c}
+.v-hamburger{border-color:#e7eaf1;border-radius:10px;background:#fff}
+.v-hamburger span{background:#525c6d}
+.v-bar-right a{border:0;color:#4265e8;font-weight:600}
+.v-live-dot{background:#40b982}
+.v-content{margin-top:34px}
+.v-page-head{margin-bottom:25px}
+.v-page-head h1{font-weight:650;letter-spacing:-1.2px;color:#20242c}
+.v-subtitle{color:#818998}
+.v-action{background:#4265e8;border-color:#4265e8;border-radius:10px;height:43px;padding:0 17px}
+.v-action:hover{background:#3153d2}
+.v-metrics{gap:12px;border:0;margin-bottom:24px}
+.v-metrics>div,.v-metrics>div+div{padding:18px 18px;background:#fff;border:1px solid #edf0f5;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.v-metrics small{font-size:9px;letter-spacing:.65px;color:#8a93a2}
+.v-metrics strong{font-size:27px;font-weight:700;letter-spacing:-.7px;color:#222936}
+.v-metrics em{font-size:10px;color:#8a93a2}
+.v-metrics .v-warn-number{color:#e09a43}
+.v-section{background:#fff;border:1px solid #edf0f5;border-radius:13px;padding:20px;margin-bottom:17px}
+.v-section-head{align-items:center}
+.v-section-head h2{font-size:17px;font-weight:650;color:#252b36}
+.v-section-head>span{color:#8b93a1}
+.v-check-table{border-top:1px solid #edf0f5}
+.v-check-row{border-color:#edf0f5;grid-template-columns:30px minmax(0,1fr) auto}
+.v-check-copy b{font-size:12px;color:#303744}
+.v-check-copy small{color:#8b93a1}
+.v-state{font-size:9px;padding:5px 8px;border-radius:20px;background:#f0f2f6;color:#788292}
+.v-state.ok{background:#eaf7f0;color:#299464}
+.v-state.warn{background:#fff5e7;color:#c5872f}
+.v-state.error{background:#fff0ef;color:#d35e55}
+.v-inline-link{color:#4265e8}
+.v-footnote{border:0;background:#fff;border-radius:11px;padding:14px 16px;color:#8b93a1;max-width:none}
+.v-media-toolbar{border-color:#e8ebf1}
+.v-media-item{background:#fff;border:1px solid #edf0f5;border-radius:12px;overflow:hidden;padding:9px}
+.v-media-image{height:190px;border-radius:8px;background:#f3f5f9}
+.v-media-details{border-color:#edf0f5;padding:11px 2px 9px}
+.v-media-actions label,.v-media-actions button{font-size:11px;color:#4265e8}
+.v-media-actions button{color:#d35e55}
+.v-empty{background:#fff;border:1px dashed #dfe4ee;border-radius:12px;padding:45px 20px}
+.v-data-list{border-color:#edf0f5}
+.v-data-list>div,.v-data-list>a{border-color:#edf0f5}
+.v-data-list>a span{color:#4265e8}
+.v-logout{border-color:#f0d8d6;border-radius:9px}
+.v-footer{border-color:#e8ebf1;color:#a0a7b2}
+.v-admin-login{background:#f3f5f9;color:#20242c}
+.v-login-form{background:#fff;border:1px solid #edf0f5;border-radius:18px;padding:34px;box-shadow:0 12px 36px rgba(31,47,78,.06)}
+.v-login-form .v-wordmark{color:#20242c}
+.v-login-form .v-overline{color:#8b93a1}
+.v-login-form h1{font-weight:650}
+.v-login-form label{color:#6f7888}
+.v-login-form input{background:#f8f9fc;color:#20242c;border:1px solid #e5e9f1;border-radius:10px}
+.v-login-form input:focus{border-color:#4265e8}
+.v-login-form>button{background:#4265e8;border-radius:10px}
+.v-login-form>button:hover{background:#3153d2}
+.v-login-form .v-error{color:#cf554e}
+.v-login-foot{color:#a0a7b2}
+.v-mobile-nav{display:none}
+@media(max-width:700px){
+ .v-bar{height:60px;padding:0 17px}
+ .v-bar-left>span{font-size:9px}
+ .v-content{width:calc(100% - 28px);margin:24px auto 110px}
+ .v-page-head{margin-bottom:20px;gap:14px}
+ .v-page-head h1{font-size:28px}
+ .v-subtitle{font-size:12px}
+ .v-action{height:40px}
+ .v-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:17px}
+ .v-metrics>div,.v-metrics>div+div{padding:14px 13px;border-radius:11px}
+ .v-metrics>div:last-child{grid-column:1/-1}
+ .v-metrics strong{font-size:24px}
+ .v-section{padding:16px;border-radius:12px;margin-bottom:13px}
+ .v-section-head h2{font-size:15px}
+ .v-check-row{grid-template-columns:22px minmax(0,1fr) auto;min-height:65px}
+ .v-check-copy b{font-size:11px}
+ .v-check-copy small{font-size:9px;line-height:1.4}
+ .v-state{font-size:7px;padding:4px 6px}
+ .v-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .v-media-item{padding:7px;border-radius:11px}
+ .v-media-image{height:145px}
+ .v-media-details{padding:9px 1px 7px}
+ .v-media-details b{font-size:10px}
+ .v-media-details span{font-size:8px}
+ .v-media-actions{gap:13px;padding:8px 1px 2px}
+ .v-media-actions label,.v-media-actions button{font-size:10px}
+ .v-footer{display:none}
+ .v-mobile-nav{position:fixed;z-index:45;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:75px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e9edf4;box-shadow:0 -5px 20px rgba(31,47,78,.04)}
+ .v-mobile-nav button{border:0;background:transparent;color:#7d8491;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0}
+ .v-mobile-nav button span{font-size:21px;line-height:1}
+ .v-mobile-nav button small{font-size:9px;white-space:nowrap}
+ .v-mobile-nav button.active{color:#4265e8}
+ .v-mobile-nav button.active span{font-weight:700}
+}
+@media(max-width:370px){
+ .v-media-grid{grid-template-columns:1fr}
+ .v-media-image{height:210px}
+}
