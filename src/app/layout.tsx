@@ -6,11 +6,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vitrin-fawn.vercel.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Vitrin | Antalya İlan Görselleri",
+    default: "Antalya Escort ve Eskort İlanları | Vitrin",
     template: "%s | Vitrin",
   },
   description:
-    "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin. Yeni ilan başvurusu için Vitrin ile iletişime geçin.",
+    "Antalya escort ve Antalya eskort ilan görsellerini Vitrin'de inceleyin. Yayındaki ilanlara göz atın ve ilan yayınlama talebinizi iletin.",
   applicationName: "Vitrin",
   alternates: {
     canonical: "/",
@@ -33,16 +33,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "tr_TR",
     siteName: "Vitrin",
-    title: "Vitrin | Antalya İlan Görselleri",
+    title: "Antalya Escort ve Eskort İlanları | Vitrin",
     description:
-      "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
+      "Antalya escort ve Antalya eskort ilan görsellerini Vitrin'de inceleyin.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Vitrin | Antalya İlan Görselleri",
+    title: "Antalya Escort ve Eskort İlanları | Vitrin",
     description:
-      "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
+      "Antalya escort ve Antalya eskort ilan görsellerini Vitrin'de inceleyin.",
   },
 };
 
