@@ -47,7 +47,11 @@ export async function POST(request: Request) {
   try {
     await clearLoginFailures(address);
     await createAdminSession();
-    await logAdminActivity("admin.login", "admin_session");
+    try {
+      await logAdminActivity("admin.login", "admin_session");
+    } catch {
+      // Authentication must not fail because audit logging is temporarily unavailable.
+    }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Oturum oluşturulamadı. Lütfen tekrar deneyin." }, { status: 503 });
