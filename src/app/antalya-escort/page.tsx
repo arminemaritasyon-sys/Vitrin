@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Antalya Escort İlanları",
+  title: "Antalya Eskort İlanları ve Vitrin Rehberi",
   description:
-    "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin. İlan başvurusu için Vitrin ile iletişime geçin.",
+    "Antalya eskort ilan görsellerini Vitrin'de inceleyin. Antalya escort ilan akışına ulaşın ve ilan yayınlama talebinizi iletin.",
   alternates: {
     canonical: "/antalya-escort",
   },
   openGraph: {
     type: "website",
     locale: "tr_TR",
-    title: "Antalya Escort İlanları | Vitrin",
+    title: "Antalya Eskort İlanları | Vitrin",
     description:
-      "Antalya'daki escort ve eskort ilan görsellerini Vitrin'de inceleyin.",
+      "Antalya eskort ve escort ilan görsellerini Vitrin'de inceleyin.",
     url: "/antalya-escort",
     siteName: "Vitrin",
   },
@@ -31,29 +31,45 @@ export default function AntalyaEscortPage() {
         </a>
       </header>
 
-      <section style={{ maxWidth: 860, margin: "42px auto", padding: "0 20px" }}>
-        <p style={{ fontSize: 13, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-          Vitrin · Antalya
+      <article className="seo-landing">
+        <p className="seo-eyebrow">Vitrin · Antalya</p>
+        <h1>Antalya Eskort ve Escort İlanları</h1>
+        <p className="seo-lead">
+          Antalya eskort ve escort ilan görsellerini Vitrin üzerinden tek bir
+          akışta inceleyebilirsiniz. Bu sayfa, Antalya için yayınlanan ilan
+          görsellerine ulaşmanızı ve ilan yayınlama sürecini öğrenmenizi sağlar.
         </p>
-        <h1 style={{ fontSize: "clamp(32px, 6vw, 54px)", lineHeight: 1.08, margin: "16px 0" }}>
-          Antalya Escort İlanları
-        </h1>
-        <p style={{ fontSize: 18, lineHeight: 1.7 }}>
-          Vitrin'de Antalya'daki escort ve eskort ilan görsellerini tek bir akışta
-          inceleyebilirsiniz. Yayındaki ilan görsellerini görüntülemek için ana
-          sayfayı ziyaret edin.
+
+        <h2>Antalya escort ilanları</h2>
+        <p>
+          Antalya escort ilanlarını incelerken her ilanı kendi görseli ve
+          üzerinde paylaşılan bilgiler üzerinden değerlendirin. Vitrin'de
+          yayınlanan görselleri ana sayfadaki ilan akışında görüntüleyebilir,
+          yeni eklenen ilanları aynı sayfadan takip edebilirsiniz.
         </p>
-        <h2 style={{ fontSize: 24, marginTop: 34 }}>Vitrin ilanları</h2>
-        <p style={{ fontSize: 16, lineHeight: 1.7 }}>
-          İlan içeriklerini ve görsellerde paylaşılan bilgileri dikkatlice
-          değerlendirin. Yeni ilan başvurusu için Vitrin ana sayfasındaki iletişim
-          bağlantısını kullanabilirsiniz.
+
+        <h2>Antalya eskort ilanlarına nasıl ulaşılır?</h2>
+        <p>
+          Antalya eskort ilan görsellerini görmek için Vitrin ana sayfasını
+          ziyaret edin. İlan yayınlama talebinde bulunmak isteyenler, ana
+          sayfanın üst kısmındaki ilan verme bağlantısını kullanarak başvuru
+          mesajı gönderebilir.
         </p>
-        <a className="post-ad-button" href="/" style={{ display: "inline-flex", marginTop: 18 }}>
-          Antalya ilanlarını görüntüle
+
+        <h2>İlanları değerlendirirken</h2>
+        <p>
+          İlanlarda yer alan bilgileri dikkatlice inceleyin. Vitrin'de yer
+          almak isteyen ilan sahiplerinin yalnızca kendilerine ait veya
+          yayınlama iznine sahip oldukları görselleri göndermeleri gerekir.
+          Platform, reşit olmayan kişilere ait içeriklerin ve rıza dışı
+          paylaşımların yayınlanmasını kabul etmemelidir.
+        </p>
+
+        <a className="post-ad-button seo-back-link" href="/">
+          Antalya ilan görsellerini görüntüle
           <span className="button-arrow" aria-hidden="true" />
         </a>
-      </section>
+      </article>
     </main>
   );
 }
